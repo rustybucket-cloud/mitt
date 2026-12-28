@@ -26,6 +26,7 @@ Copying or deleting closes the preview. Nothing is kept on disk.
 npm install
 npm start       # run from source
 npm run build   # make dist/Mitt.app
+npm run install-app   # build, put it in /Applications and open it
 ```
 
 macOS asks for Screen Recording access the first time. With `npm start`, the access

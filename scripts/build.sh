@@ -6,7 +6,11 @@ cd "$(dirname "$0")/.."
 
 electron="${ELECTRON_APP:-node_modules/electron/dist/Electron.app}"
 out=dist/Mitt.app
-[ -d "$electron" ] || { echo "No Electron at $electron. Run npm install first." >&2; exit 1; }
+if [ -z "${ELECTRON_APP:-}" ]; then
+  [ -d node_modules/electron ] || { echo "Electron isn't installed. Run npm install first." >&2; exit 1; }
+  node node_modules/electron/install.js # npm install leaves out the app itself; does nothing if it's there
+fi
+[ -d "$electron" ] || { echo "No Electron at $electron." >&2; exit 1; }
 
 rm -rf "$out"
 mkdir -p dist
