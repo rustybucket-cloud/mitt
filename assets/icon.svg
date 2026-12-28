@@ -1,4 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" rx="14" fill="#9333ea"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="32" font-weight="600" fill="#ffffff">M</text>
+  <g stroke="#6b3410" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+    <!-- webbing, behind the thumb and fingers -->
+    <path fill="#a85a1f" d="M10.500 23C11 17 16 12.500 24 13L25 37L16 34Z"/>
+    <path fill="none" d="M15.500 15.800L18 32M10.500 22L22 20M14 28L22 26.500"/>
+    <!-- thumb -->
+    <path fill="#c9772f" d="M21 46C12 42 6.500 34 7.500 26.500C8.200 21.500 14 21 16 25.500C17.500 29.500 20 33 24 36Z"/>
+    <!-- fingers and palm -->
+    <path fill="#d98a3d" d="M20.500 34C19.500 26 19 17 23.500 13C26 10.500 30 11 31.500 13C34 9.500 39.500 9.500 41.500 13C45 11 49.500 13 50.500 17C54 18 56 22 55.500 27C55 38 51 47 45 51.500C38 56 27 55 22 49C19 45 19 40 20.500 34Z"/>
+    <!-- finger seams -->
+    <path fill="none" d="M31.500 13L32.500 20M41.500 13L40.500 20.500M50.500 17L47 23"/>
+  </g>
+  <!-- pocket and ball -->
+  <circle cx="37.500" cy="34" r="13" fill="#a85a1f"/>
+  <circle cx="37.500" cy="33.500" r="9.800" fill="#fff"/>
+  <path d="M31.500 26.500C34.500 30.500 34.500 36.500 31.500 40.500M43.500 26.500C40.500 30.500 40.500 36.500 43.500 40.500" fill="none" stroke="#dc2626" stroke-width="1.300" stroke-linecap="round"/>
 </svg>

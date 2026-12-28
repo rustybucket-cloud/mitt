@@ -1,0 +1,15 @@
+{
+  "name": "mitt",
+  "productName": "Mitt",
+  "version": "0.1.0",
+  "description": "Menu bar screenshots: shortcut, select, copy or delete.",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "scripts/build.sh"
+  },
+  "devDependencies": {
+    "electron": "44.7.0"
+  }
+}
