@@ -6,11 +6,13 @@ const path = require('node:path');
 
 const SHORTCUT = 'Command+Shift+2';
 const CARD = { width: 300, height: 220, gap: 12 };
+/** Drawing window: smallest size, and the room its padding and toolbar take (see preview.css). */
+const EDITOR = { minWidth: 680, minHeight: 260, padX: 20, padY: 62 };
 
 let tray;
 let capturing = false;
 /** Open previews, oldest first. Each screenshot lives only here, never on disk. */
-const shots = new Map(); // BrowserWindow -> PNG Buffer
+const shots = new Map(); // BrowserWindow -> { png: Buffer, home: card position }
 
 // ---- Capture ---------------------------------------------------------------
 
@@ -77,7 +79,7 @@ function nextPosition() {
   const stepX = CARD.width + CARD.gap;
   const stepY = CARD.height + CARD.gap;
   const rows = Math.max(1, Math.floor((workArea.height - CARD.gap) / stepY));
-  const taken = new Set([...shots.keys()].map((win) => win.getPosition().join()));
+  const taken = new Set([...shots.values()].map(({ home }) => [home.x, home.y].join()));
   for (let slot = 0; ; slot++) {
     const x = workArea.x + workArea.width - stepX * (Math.floor(slot / rows) + 1);
     const y = workArea.y + workArea.height - stepY * ((slot % rows) + 1);
@@ -86,8 +88,9 @@ function nextPosition() {
 }
 
 function openPreview(png) {
+  const home = nextPosition();
   const win = new BrowserWindow({
-    ...nextPosition(),
+    ...home,
     width: CARD.width,
     height: CARD.height,
     type: 'panel', // takes key presses without pulling you out of the current app
@@ -101,7 +104,7 @@ function openPreview(png) {
     webPreferences: { preload: path.join(__dirname, 'preload.js') },
   });
   win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true });
-  shots.set(win, png);
+  shots.set(win, { png, home });
 
   win.once('ready-to-show', () => {
     win.show();
@@ -117,12 +120,51 @@ function openPreview(png) {
 
 const senderWindow = (event) => BrowserWindow.fromWebContents(event.sender);
 
-ipcMain.handle('shot:image', (event) => `data:image/png;base64,${shots.get(senderWindow(event)).toString('base64')}`);
+ipcMain.handle('shot:image', (event) => `data:image/png;base64,${shots.get(senderWindow(event)).png.toString('base64')}`);
 
-ipcMain.on('shot:copy', async (event) => {
+/** Grows the card into a drawing window that fits the image, or shrinks it back if there is none. */
+ipcMain.on('shot:resize', (event, image) => {
+  const win = senderWindow(event);
+  if (!image) {
+    win.setBounds({ ...shots.get(win).home, width: CARD.width, height: CARD.height });
+    return;
+  }
+  const { workArea } = screen.getDisplayMatching(win.getBounds());
+  const fit = Math.min(
+    1,
+    (workArea.width * 0.9 - EDITOR.padX) / image.width,
+    (workArea.height * 0.9 - EDITOR.padY) / image.height,
+  );
+  const width = Math.max(EDITOR.minWidth, Math.ceil(image.width * fit) + EDITOR.padX);
+  const height = Math.max(EDITOR.minHeight, Math.ceil(image.height * fit) + EDITOR.padY);
+  win.setBounds({
+    x: Math.round(workArea.x + (workArea.width - width) / 2),
+    y: Math.round(workArea.y + (workArea.height - height) / 2),
+    width,
+    height,
+  });
+});
+
+/** Copies the original's pixel density over, so a Retina screenshot doesn't paste at twice the size. */
+function withDensityOf(original, png) {
+  for (let at = 8; at < original.length; ) {
+    const end = at + 12 + original.readUInt32BE(at);
+    const type = original.toString('latin1', at + 4, at + 8);
+    if (type === 'pHYs') {
+      const afterHeader = 33; // signature + IHDR
+      return Buffer.concat([png.subarray(0, afterHeader), original.subarray(at, end), png.subarray(afterHeader)]);
+    }
+    if (type === 'IDAT') break;
+    at = end;
+  }
+  return png;
+}
+
+ipcMain.on('shot:copy', async (event, drawnOn) => {
   const win = senderWindow(event);
   try {
-    const png = new Blob([shots.get(win)], { type: 'image/png' });
+    const original = shots.get(win).png;
+    const png = new Blob([drawnOn ? withDensityOf(original, drawnOn) : original], { type: 'image/png' });
     await clipboard.write([new ClipboardItem({ 'image/png': png })]);
     if (!win.isDestroyed()) win.close();
   } catch (error) {
@@ -158,6 +200,8 @@ if (!app.requestSingleInstanceLock()) {
   app.on('window-all-closed', () => {}); // keep living in the menu bar
   app.on('second-instance', capture);
   app.whenReady().then(() => {
+    // The default menu has Reload, which would throw away drawings.
+    Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'fileMenu' }, { role: 'editMenu' }]));
     const shortcutWorks = globalShortcut.register(SHORTCUT, capture);
     tray = new Tray(path.join(__dirname, '../assets/trayTemplate.png'));
     tray.setToolTip('Mitt');

@@ -7,10 +7,28 @@
   <link rel="stylesheet" href="preview.css">
 </head>
 <body>
-  <main><img id="image" alt="Your screenshot"></main>
-  <footer>
-    <button id="delete">Delete <kbd>⌫</kbd></button>
-    <button id="copy">Copy <kbd>↩</kbd></button>
+  <main><canvas id="canvas" role="img" aria-label="Your screenshot"></canvas></main>
+
+  <footer id="card-bar">
+    <button data-action="delete">Delete <kbd>⌫</kbd></button>
+    <button data-action="edit">Draw <kbd>D</kbd></button>
+    <button data-action="copy" class="primary">Copy <kbd>↩</kbd></button>
+  </footer>
+
+  <footer id="edit-bar" hidden>
+    <button data-tool="box">Box <kbd>B</kbd></button>
+    <button data-tool="pen">Draw <kbd>D</kbd></button>
+    <button data-tool="text">Text <kbd>T</kbd></button>
+    <span class="gap"></span>
+    <button data-color="#ff3b30" class="swatch" aria-label="Red" title="Red"></button>
+    <button data-color="#ffcc00" class="swatch" aria-label="Yellow" title="Yellow"></button>
+    <button data-color="#0a84ff" class="swatch" aria-label="Blue" title="Blue"></button>
+    <button data-color="#000000" class="swatch" aria-label="Black" title="Black"></button>
+    <span class="gap"></span>
+    <button data-action="undo">Undo <kbd>⌘Z</kbd></button>
+    <span class="spacer"></span>
+    <button data-action="done">Done <kbd>esc</kbd></button>
+    <button data-action="copy" class="primary">Copy <kbd>↩</kbd></button>
   </footer>
   <script src="preview.js"></script>
 </body>

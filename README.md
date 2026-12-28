@@ -7,7 +7,18 @@ A tiny macOS menu bar screenshot tool.
 1. Press <kbd>⌘⇧2</kbd> and drag over an area (or press <kbd>Space</kbd> and click a window).
 2. In the preview, press <kbd>↩</kbd> or <kbd>⌘C</kbd> to copy it, or <kbd>⌫</kbd> or <kbd>Esc</kbd> to delete it.
 
-Either way the preview closes. Nothing is kept on disk.
+To mark it up first, press <kbd>D</kbd>:
+
+| Key | |
+| --- | --- |
+| <kbd>B</kbd> | Drag out a box |
+| <kbd>D</kbd> | Draw freehand |
+| <kbd>T</kbd> | Click and type (<kbd>⇧↩</kbd> for a new line, <kbd>↩</kbd> to finish) |
+| <kbd>⌘Z</kbd> | Undo |
+| <kbd>↩</kbd> | Copy with your drawings |
+| <kbd>Esc</kbd> | Back to the small preview, keeping your drawings |
+
+Copying or deleting closes the preview. Nothing is kept on disk.
 
 ## Run
 
